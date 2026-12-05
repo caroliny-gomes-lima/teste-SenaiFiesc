@@ -1,0 +1,17 @@
+# Ambiente virtual e arquivos gerados pelo Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Variáveis de ambiente
+.env
+.env.*
+!.env.example
+
+# Configurações locais do PyCharm
+.idea/
+
+# Dependências e build do frontend
+node_modules/
+dist/
