@@ -62,6 +62,7 @@ def health(request: Request):
             detail={
                 "api": "online",
                 "database": "offline",
+                "status_code": "503",
                 "message": (
                     "MongoDB indisponível. "
                     "Tente novamente em instantes."
@@ -72,4 +73,5 @@ def health(request: Request):
     return {
         "api": "online",
         "database": "online",
+        "status_code": "200",
     }
