@@ -11,11 +11,15 @@ from schemas import (
     AlertFilters,
     ReadingFilters,
     ReadingResponse,
+    SimulationRequest,
+    SimulationResponse,
 )
 from services import (
     get_alerts,
     get_latest_readings,
     get_readings,
+    get_simulation,
+    set_simulation,
 )
 
 from typing import Annotated
@@ -65,7 +69,7 @@ app.add_middleware(
         "http://127.0.0.1:5173",
     ],
     allow_credentials=False,
-    allow_methods=["GET"],
+    allow_methods=["GET", "PUT"],
     allow_headers=["*"],
 )
 
@@ -161,6 +165,58 @@ def list_alerts(
         return get_alerts(
             request.app.state.database,
             filters,
+        )
+    except PyMongoError as error:
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                "MongoDB indisponível. "
+                "Tente novamente em instantes."
+            ),
+        ) from error
+
+@app.get(
+    "/api/simulation",
+    response_model=SimulationResponse,
+    responses={
+        503: {
+            "description": "MongoDB indisponível"
+        }
+    },
+)
+def simulation_status(request: Request):
+    try:
+        return get_simulation(
+            request.app.state.database
+        )
+    except PyMongoError as error:
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                "MongoDB indisponível. "
+                "Tente novamente em instantes."
+            ),
+        ) from error
+
+
+@app.put(
+    "/api/simulation",
+    response_model=SimulationResponse,
+    status_code=202,
+    responses={
+        503: {
+            "description": "MongoDB indisponível"
+        }
+    },
+)
+def change_simulation(
+    body: SimulationRequest,
+    request: Request,
+):
+    try:
+        return set_simulation(
+            request.app.state.database,
+            body.scenario,
         )
     except PyMongoError as error:
         raise HTTPException(
