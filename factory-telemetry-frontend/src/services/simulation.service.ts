@@ -1,5 +1,6 @@
-import axios from "axios";
+// integração com os endpoints da API para consultar o status da simulação e alterar o cenário de simulação.
 
+import axios from "axios";
 import { api } from "../api/client";
 
 import type {
@@ -41,6 +42,8 @@ export async function getSimulation(
   }
 }
 
+// Função com serviço para alterar o cenário de simulação,
+// enviando uma requisição PUT para a API.
 export async function setSimulation(
   scenario: SimulationScenario,
 ): Promise<SimulationStatus> {

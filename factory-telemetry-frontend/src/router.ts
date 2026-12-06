@@ -7,9 +7,7 @@ import {
 import DashboardPage from "./pages/dashboard/dashboardPage";
 import HistoricTablePage from "./pages/historicTable/historicTablePage";
 import Layout from "./components/layout/layout";
-
-import type { SensorId } from "./types/readings.types";
-import { isSensorId } from "./utils/readings";
+import { validateHistorySearch } from "./utils/historyFilters";
 
 const rootRoute = createRootRoute({
   component: Layout,
@@ -23,16 +21,9 @@ const dashboardRoute = createRoute({
 
 const historicTableRoute = createRoute({
   getParentRoute: () => rootRoute,
-
   path: "/leituras",
-
   component: HistoricTablePage,
-
-  validateSearch: (
-    search: Record<string, unknown>,
-  ): { sensor_id?: SensorId } => ({
-    sensor_id: isSensorId(search.sensor_id) ? search.sensor_id : undefined,
-  }),
+  validateSearch: validateHistorySearch,
 });
 
 const routeTree = rootRoute.addChildren([dashboardRoute, historicTableRoute]);

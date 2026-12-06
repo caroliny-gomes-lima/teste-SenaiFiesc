@@ -1,16 +1,8 @@
+//grafico do card de rotação
+
 import { useId } from "react";
-import {
-  area,
-  curveMonotoneX,
-  line,
-  scaleLinear,
-  scaleTime,
-} from "d3";
-
-import type {
-  Reading,
-} from "../../../types/readings.types";
-
+import { area, curveMonotoneX, line, scaleLinear, scaleTime } from "d3";
+import type { Reading } from "../../../types/readings.types";
 import styles from "../styles/dashboard.module.css";
 
 interface SparklineProps {
@@ -18,10 +10,7 @@ interface SparklineProps {
   color: string;
 }
 
-export default function Sparkline({
-  readings,
-  color,
-}: SparklineProps) {
+export default function Sparkline({ readings, color }: SparklineProps) {
   const id = useId().replace(/:/g, "");
 
   const points = readings
@@ -29,25 +18,18 @@ export default function Sparkline({
       const time = new Date(reading.timestamp);
 
       const valid =
-        reading.sensor_id === "S09"
-        && typeof reading.value === "number"
-        && Number.isFinite(reading.value)
-        && Number.isFinite(time.getTime());
+        reading.sensor_id === "S09" &&
+        typeof reading.value === "number" &&
+        Number.isFinite(reading.value) &&
+        Number.isFinite(time.getTime());
 
-      return valid
-        ? [{ time, value: reading.value as number }]
-        : [];
+      return valid ? [{ time, value: reading.value as number }] : [];
     })
-    .sort(
-      (a, b) =>
-        a.time.getTime() - b.time.getTime(),
-    );
+    .sort((a, b) => a.time.getTime() - b.time.getTime());
 
   if (points.length === 0) {
     return (
-      <span className={styles.sparklineEmpty}>
-        Sem histórico de rotação
-      </span>
+      <span className={styles.sparklineEmpty}>Sem histórico de rotação</span>
     );
   }
 
@@ -95,30 +77,13 @@ export default function Sparkline({
       aria-label="Últimas leituras de rotação"
     >
       <defs>
-        <linearGradient
-          id={id}
-          x1="0"
-          y1="0"
-          x2="0"
-          y2="1"
-        >
-          <stop
-            offset="0%"
-            stopColor={color}
-            stopOpacity={0.15}
-          />
-          <stop
-            offset="100%"
-            stopColor={color}
-            stopOpacity={0.02}
-          />
+        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={color} stopOpacity={0.15} />
+          <stop offset="100%" stopColor={color} stopOpacity={0.02} />
         </linearGradient>
       </defs>
 
-      <path
-        d={fill(points) ?? undefined}
-        fill={`url(#${id})`}
-      />
+      <path d={fill(points) ?? undefined} fill={`url(#${id})`} />
 
       <path
         d={trace(points) ?? undefined}
@@ -128,12 +93,7 @@ export default function Sparkline({
       />
 
       {points.length === 1 && (
-        <circle
-          cx={x(last.time)}
-          cy={y(last.value)}
-          r={2}
-          fill={color}
-        />
+        <circle cx={x(last.time)} cy={y(last.value)} r={2} fill={color} />
       )}
     </svg>
   );

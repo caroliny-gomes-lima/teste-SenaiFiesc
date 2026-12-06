@@ -1,3 +1,5 @@
+// integração com os endpoints da API para consultar leituras e alertas.
+
 import axios from "axios";
 import { api } from "../api/client";
 import type {
@@ -43,14 +45,17 @@ async function requestReadings(
   }
 }
 
+// Funções de consulta de leituras mais recentes.
 export function getLatestReadings(signal: AbortSignal) {
   return requestReadings("/api/readings/latest", signal);
 }
 
+// Funções de consulta de leituras com filtros, como data, hora, tipo de leitura, etc.
 export function getReadings(filters: ReadingFilters, signal: AbortSignal) {
   return requestReadings("/api/readings", signal, filters);
 }
 
+// Funções de consulta de alertas com filtros.
 export function getAlerts(filters: AlertFilters, signal: AbortSignal) {
   return requestReadings("/api/alerts", signal, filters);
 }

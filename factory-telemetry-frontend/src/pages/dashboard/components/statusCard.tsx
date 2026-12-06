@@ -5,9 +5,7 @@ import {
   LuTriangleAlert,
 } from "react-icons/lu";
 
-import type {
-  Reading,
-} from "../../../types/readings.types";
+import type { Reading } from "../../../types/readings.types";
 
 import {
   ALERT_COLORS,
@@ -35,29 +33,20 @@ export default function StatusCard({
   stale = false,
   paused = false,
 }: StatusCardProps) {
-  const activeAlerts = readings.filter(
-    (item) => item.alert_level !== "NORMAL",
-  );
+  const activeAlerts = readings.filter((item) => item.alert_level !== "NORMAL");
 
-  const complete = SENSOR_ORDER.every(
-    (id) =>
-      readings.some(
-        (reading) => reading.sensor_id === id,
-      ),
+  const complete = SENSOR_ORDER.every((id) =>
+    readings.some((reading) => reading.sensor_id === id),
   );
 
   const clock = (timestamp: string) =>
     new Date(timestamp).toLocaleTimeString("pt-BR");
 
   return (
-    <aside
-      className={`${styles.panel} ${styles.statusPanel}`}
-    >
+    <aside className={`${styles.panel} ${styles.statusPanel}`}>
       <header className={styles.statusHeader}>
         <div>
-          <h2 className={styles.panelTitle}>
-            Condições da operação
-          </h2>
+          <h2 className={styles.panelTitle}>Condições da operação</h2>
 
           <p className={styles.muted}>
             {paused
@@ -71,18 +60,15 @@ export default function StatusCard({
 
       <div className={styles.currentConditions}>
         {stale ? (
-          <div
-            className={styles.summaryBox}
-            data-tone="warning"
-          >
+          <div className={styles.summaryBox} data-tone="warning">
             <LuCircleAlert size={23} aria-hidden="true" />
 
             <div>
               <strong>Leituras desatualizadas</strong>
 
               <p>
-                Aguardando novas leituras para confirmar
-                as condições da operação.
+                Aguardando novas leituras para confirmar as condições da
+                operação.
               </p>
             </div>
           </div>
@@ -96,10 +82,7 @@ export default function StatusCard({
                   color: ALERT_COLORS[reading.alert_level],
                 }}
               >
-                <LuTriangleAlert
-                  size={20}
-                  aria-hidden="true"
-                />
+                <LuTriangleAlert size={20} aria-hidden="true" />
 
                 <div>
                   <strong>
@@ -111,19 +94,14 @@ export default function StatusCard({
                   <p>
                     {reading.alert_level}
                     {" · "}
-                    {formatReading(reading)}
-                    {" "}
-                    {reading.unit}
+                    {formatReading(reading)} {reading.unit}
                   </p>
                 </div>
               </div>
             ))}
           </div>
         ) : complete ? (
-          <div
-            className={styles.summaryBox}
-            data-tone="normal"
-          >
+          <div className={styles.summaryBox} data-tone="normal">
             <LuCircleCheck size={23} aria-hidden="true" />
 
             <div>
@@ -141,19 +119,13 @@ export default function StatusCard({
             </div>
           </div>
         ) : (
-          <div
-            className={styles.summaryBox}
-            data-tone="unknown"
-          >
+          <div className={styles.summaryBox} data-tone="unknown">
             <LuCircleAlert size={23} aria-hidden="true" />
 
             <div>
               <strong>Aguardando leituras</strong>
 
-              <p>
-                {readings.length} de 6 sensores
-                com dados disponíveis.
-              </p>
+              <p>{readings.length} de 6 sensores com dados disponíveis.</p>
             </div>
           </div>
         )}
@@ -166,9 +138,7 @@ export default function StatusCard({
 
       {loadingAlerts && (
         <p className={styles.statusMessage}>
-          {paused
-            ? "Atualização pausada."
-            : "Carregando alertas..."}
+          {paused ? "Atualização pausada." : "Carregando alertas..."}
         </p>
       )}
 
@@ -178,13 +148,9 @@ export default function StatusCard({
         </p>
       )}
 
-      {!loadingAlerts
-        && !alertsError
-        && alerts.length === 0 && (
-          <p className={styles.statusMessage}>
-            Nenhum alerta registrado.
-          </p>
-        )}
+      {!loadingAlerts && !alertsError && alerts.length === 0 && (
+        <p className={styles.statusMessage}>Nenhum alerta registrado.</p>
+      )}
 
       <ul className={styles.recentList}>
         {alerts.map((reading) => (
@@ -200,10 +166,7 @@ export default function StatusCard({
                 color: ALERT_COLORS[reading.alert_level],
               }}
             >
-              <LuTriangleAlert
-                size={15}
-                aria-hidden="true"
-              />
+              <LuTriangleAlert size={15} aria-hidden="true" />
             </span>
 
             <span className={styles.eventContent}>
@@ -216,9 +179,7 @@ export default function StatusCard({
               <span>{reading.alert_level}</span>
             </span>
 
-            <time dateTime={reading.timestamp}>
-              {clock(reading.timestamp)}
-            </time>
+            <time dateTime={reading.timestamp}>{clock(reading.timestamp)}</time>
           </li>
         ))}
       </ul>

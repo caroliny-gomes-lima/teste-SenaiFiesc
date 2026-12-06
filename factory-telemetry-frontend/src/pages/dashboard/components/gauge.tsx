@@ -1,3 +1,5 @@
+//codigo para exibir medidor de valor de leitura dos sensores do sistema de telemetria industrial
+
 import { arc } from "d3";
 import { formatNumber } from "../../../utils/readings";
 

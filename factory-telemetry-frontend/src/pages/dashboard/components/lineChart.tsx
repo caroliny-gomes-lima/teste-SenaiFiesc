@@ -1,16 +1,8 @@
-import {
-  useId,
-  useRef,
-  useState,
-} from 'react';
+//grafico de temperatura e vibração
 
-import type {
-  PointerEvent,
-} from 'react';
-
-import {
-  useResizeObserver,
-} from '@mantine/hooks';
+import { useId, useRef, useState } from "react";
+import type { PointerEvent } from "react";
+import { useResizeObserver } from "@mantine/hooks";
 
 import {
   area,
@@ -20,19 +12,11 @@ import {
   pointer,
   scaleLinear,
   scaleTime,
-} from 'd3';
+} from "d3";
 
-import {
-  formatNumber,
-  formatTimestamp,
-} from '../../../utils/readings';
-
-import type {
-  ChartSensor,
-  HistoryData,
-} from '../types/dashboardTypes';
-
-import styles from '../styles/dashboard.module.css';
+import { formatNumber, formatTimestamp } from "../../../utils/readings";
+import type { ChartSensor, HistoryData } from "../types/dashboardTypes";
+import styles from "../styles/dashboard.module.css";
 
 interface Point {
   time: Date;
@@ -44,61 +28,45 @@ interface LineChartProps {
   sensorId: ChartSensor;
 }
 
-export default function LineChart({
-  history,
-  sensorId,
-}: LineChartProps) {
-  const [containerRef, rect] =
-    useResizeObserver<HTMLDivElement>();
+export default function LineChart({ history, sensorId }: LineChartProps) {
+  const [containerRef, rect] = useResizeObserver<HTMLDivElement>();
 
   const svgRef = useRef<SVGSVGElement>(null);
 
-  const [hoverTime, setHoverTime] =
-    useState<number | null>(null);
+  const [hoverTime, setHoverTime] = useState<number | null>(null);
 
-  const gradientId = useId().replace(/:/g, '');
+  const gradientId = useId().replace(/:/g, "");
 
-  const points: Point[] = (
-    history?.readings ?? []
-  ).flatMap((reading) => {
-    const values =
-      typeof reading.value === 'number'
-        ? [reading.value]
-        : Array.isArray(reading.value)
-          ? reading.value.slice(0, 3)
-          : [];
+  const points: Point[] = (history?.readings ?? [])
+    .flatMap((reading) => {
+      const values =
+        typeof reading.value === "number"
+          ? [reading.value]
+          : Array.isArray(reading.value)
+            ? reading.value.slice(0, 3)
+            : [];
 
-    const time = new Date(reading.timestamp);
+      const time = new Date(reading.timestamp);
 
-    const valid =
-      reading.sensor_id === sensorId
-      && values.length === (
-        sensorId === 'S01' ? 1 : 3
-      )
-      && values.every(Number.isFinite)
-      && Number.isFinite(time.getTime());
+      const valid =
+        reading.sensor_id === sensorId &&
+        values.length === (sensorId === "S01" ? 1 : 3) &&
+        values.every(Number.isFinite) &&
+        Number.isFinite(time.getTime());
 
-    return valid ? [{ time, values }] : [];
-  }).sort(
-    (a, b) =>
-      a.time.getTime() - b.time.getTime(),
-  );
+      return valid ? [{ time, values }] : [];
+    })
+    .sort((a, b) => a.time.getTime() - b.time.getTime());
 
   if (!history || points.length === 0) {
     return (
-      <div
-        ref={containerRef}
-        className={styles.chartEmpty}
-      >
+      <div ref={containerRef} className={styles.chartEmpty}>
         Sem leituras neste período.
       </div>
     );
   }
 
-  const width = Math.max(
-    260,
-    rect.width || 700,
-  );
+  const width = Math.max(260, rect.width || 700);
 
   const height = 270;
 
@@ -110,59 +78,45 @@ export default function LineChart({
   };
 
   const x = scaleTime()
-    .domain([
-      new Date(history.from),
-      new Date(history.to),
-    ])
-    .range([
-      margin.left,
-      width - margin.right,
-    ]);
+    .domain([new Date(history.from), new Date(history.to)])
+    .range([margin.left, width - margin.right]);
 
   const y = scaleLinear()
-    .domain([
-      0,
-      sensorId === 'S01' ? 1000 : 2,
-    ])
-    .range([
-      height - margin.bottom,
-      margin.top,
-    ]);
+    .domain([0, sensorId === "S01" ? 1000 : 2])
+    .range([height - margin.bottom, margin.top]);
 
-const series = sensorId === "S01"
-  ? [
-    {
-      name: "Temperatura",
-      color: "var(--ft-success)",
-    },
-  ]
-  : [
-    {
-      name: "Eixo X",
-      color: "var(--ft-success)",
-    },
-    {
-      name: "Eixo Y",
-      color: "var(--ft-accent)",
-    },
-    {
-      name: "Eixo Z",
-      color: "#a78bfa",
-    },
-  ];
+  const series =
+    sensorId === "S01"
+      ? [
+          {
+            name: "Temperatura",
+            color: "var(--ft-success)",
+          },
+        ]
+      : [
+          {
+            name: "Eixo X",
+            color: "var(--ft-success)",
+          },
+          {
+            name: "Eixo Y",
+            color: "var(--ft-accent)",
+          },
+          {
+            name: "Eixo Z",
+            color: "#a78bfa",
+          },
+        ];
 
-  const unit = sensorId === 'S01'
-    ? '°C'
-    : 'RMS';
+  const unit = sensorId === "S01" ? "°C" : "RMS";
 
-  const selectedIndex = hoverTime === null
-    ? points.length - 1
-    : bisector<Point, Date>(
-      (point) => point.time,
-    ).center(
-      points,
-      new Date(hoverTime),
-    );
+  const selectedIndex =
+    hoverTime === null
+      ? points.length - 1
+      : bisector<Point, Date>((point) => point.time).center(
+          points,
+          new Date(hoverTime),
+        );
 
   const selected = points[selectedIndex];
 
@@ -172,58 +126,32 @@ const series = sensorId === "S01"
     .y1((point) => y(point.values[0]))
     .curve(curveMonotoneX);
 
-  function inspect(
-    event: PointerEvent<SVGRectElement>,
-  ) {
+  function inspect(event: PointerEvent<SVGRectElement>) {
     if (!svgRef.current) {
       return;
     }
 
-    const [positionX] = pointer(
-      event.nativeEvent,
-      svgRef.current,
-    );
+    const [positionX] = pointer(event.nativeEvent, svgRef.current);
 
-    setHoverTime(
-      x.invert(positionX).getTime(),
-    );
+    setHoverTime(x.invert(positionX).getTime());
   }
 
   return (
-    <div
-      ref={containerRef}
-      className={styles.chart}
-    >
+    <div ref={containerRef} className={styles.chart}>
       <svg
         ref={svgRef}
         viewBox={`0 0 ${width} ${height}`}
         className={styles.chartSvg}
         role="img"
         aria-label={`Histórico de ${
-          sensorId === 'S01'
-            ? 'temperatura'
-            : 'vibração'
+          sensorId === "S01" ? "temperatura" : "vibração"
         }, com ${points.length} leituras.`}
       >
         <defs>
-          <linearGradient
-            id={gradientId}
-            x1="0"
-            y1="0"
-            x2="0"
-            y2="1"
-          >
-            <stop
-              offset="0%"
-              stopColor="var(--ft-success)"
-              stopOpacity="0.2"
-            />
+          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--ft-success)" stopOpacity="0.2" />
 
-            <stop
-              offset="100%"
-              stopColor="var(--ft-success)"
-              stopOpacity="0"
-            />
+            <stop offset="100%" stopColor="var(--ft-success)" stopOpacity="0" />
           </linearGradient>
         </defs>
 
@@ -248,9 +176,7 @@ const series = sensorId === "S01"
           </g>
         ))}
 
-        {x.ticks(
-          width < 500 ? 3 : 5,
-        ).map((tick) => (
+        {x.ticks(width < 500 ? 3 : 5).map((tick) => (
           <text
             key={tick.getTime()}
             x={x(tick)}
@@ -258,42 +184,36 @@ const series = sensorId === "S01"
             textAnchor="middle"
             className={styles.svgLabel}
           >
-            {tick.toLocaleTimeString(
-              'pt-BR',
-              {
-                hour: '2-digit',
-                minute: '2-digit',
-              },
-            )}
+            {tick.toLocaleTimeString("pt-BR", {
+              hour: "2-digit",
+              minute: "2-digit",
+            })}
           </text>
         ))}
 
         {sensorId === "S01" && (
-  <>
-    <rect
-      x={margin.left}
-      y={margin.top}
-      width={width - margin.left - margin.right}
-      height={y(850) - margin.top}
-      fill="var(--ft-muted)"
-      opacity={0.06}
-    />
+          <>
+            <rect
+              x={margin.left}
+              y={margin.top}
+              width={width - margin.left - margin.right}
+              height={y(850) - margin.top}
+              fill="var(--ft-muted)"
+              opacity={0.06}
+            />
 
-    <path
-      d={fill(points) ?? undefined}
-      fill={`url(#${gradientId})`}
-    />
+            <path d={fill(points) ?? undefined} fill={`url(#${gradientId})`} />
 
-    <line
-      x1={margin.left}
-      x2={width - margin.right}
-      y1={y(850)}
-      y2={y(850)}
-      stroke="var(--ft-muted)"
-      strokeDasharray="5 5"
-    />
-  </>
-)}
+            <line
+              x1={margin.left}
+              x2={width - margin.right}
+              y1={y(850)}
+              y2={y(850)}
+              stroke="var(--ft-muted)"
+              strokeDasharray="5 5"
+            />
+          </>
+        )}
 
         {series.map((item, index) => (
           <path
@@ -301,13 +221,8 @@ const series = sensorId === "S01"
             d={
               line<Point>()
                 .x((point) => x(point.time))
-                .y(
-                  (point) =>
-                    y(point.values[index]),
-                )
-                .curve(curveMonotoneX)(
-                  points,
-                ) ?? undefined
+                .y((point) => y(point.values[index]))
+                .curve(curveMonotoneX)(points) ?? undefined
             }
             fill="none"
             stroke={item.color}
@@ -340,52 +255,31 @@ const series = sensorId === "S01"
         <rect
           x={margin.left}
           y={margin.top}
-          width={
-            width
-            - margin.left
-            - margin.right
-          }
-          height={
-            height
-            - margin.top
-            - margin.bottom
-          }
+          width={width - margin.left - margin.right}
+          height={height - margin.top - margin.bottom}
           fill="transparent"
           onPointerMove={inspect}
           onPointerDown={inspect}
-          onPointerLeave={() =>
-            setHoverTime(null)}
+          onPointerLeave={() => setHoverTime(null)}
         />
       </svg>
 
       <div
-  className={`${styles.inspection} ${
-    hoverTime !== null ? styles.inspectionActive : ""
-  }`}
->
-        <time
-          dateTime={selected.time.toISOString()}
-        >
-          {formatTimestamp(
-            selected.time.toISOString(),
-          )}
+        className={`${styles.inspection} ${
+          hoverTime !== null ? styles.inspectionActive : ""
+        }`}
+      >
+        <time dateTime={selected.time.toISOString()}>
+          {formatTimestamp(selected.time.toISOString())}
         </time>
 
         {series.map((item, index) => (
-          <span
-            key={item.name}
-            style={{ color: item.color }}
-          >
+          <span key={item.name} style={{ color: item.color }}>
             {item.name}
-            {': '}
+            {": "}
 
             <strong>
-              {formatNumber(
-                selected.values[index],
-                2,
-              )}
-              {' '}
-              {unit}
+              {formatNumber(selected.values[index], 2)} {unit}
             </strong>
           </span>
         ))}

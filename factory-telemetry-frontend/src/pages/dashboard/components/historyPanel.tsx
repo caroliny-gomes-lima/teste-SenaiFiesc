@@ -1,10 +1,9 @@
+//Painel dos gráficos de histórico de leitura dos sensores temperatura e vibração do sistema de telemetria industrial
+
 import { Loader, Tabs } from "@mantine/core";
 import { LuMousePointer2 } from "react-icons/lu";
 
-import type {
-  ChartSensor,
-  HistoryData,
-} from "../types/dashboardTypes";
+import type { ChartSensor, HistoryData } from "../types/dashboardTypes";
 
 import LineChart from "./lineChart";
 import styles from "../styles/dashboard.module.css";
@@ -34,9 +33,7 @@ function HistoryView({
     <div className={styles.plotArea}>
       {error && (
         <p className={styles.error} role="alert">
-          {error}
-          {" "}
-          {history && "Exibindo a última consulta disponível."}
+          {error} {history && "Exibindo a última consulta disponível."}
         </p>
       )}
 
@@ -52,10 +49,7 @@ function HistoryView({
           )}
         </div>
       ) : (
-        <LineChart
-          sensorId={sensorId}
-          history={history}
-        />
+        <LineChart sensorId={sensorId} history={history} />
       )}
     </div>
   );
@@ -74,18 +68,13 @@ export default function HistoryPanel({
   const temperature = sensorId === "S01";
 
   const clock = (value: string) =>
-    new Date(value).toLocaleTimeString(
-      "pt-BR",
-      {
-        hour: "2-digit",
-        minute: "2-digit",
-      },
-    );
+    new Date(value).toLocaleTimeString("pt-BR", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
 
   return (
-    <section
-      className={`${styles.panel} ${styles.historyPanel}`}
-    >
+    <section className={`${styles.panel} ${styles.historyPanel}`}>
       <header className={styles.historyHeader}>
         <div>
           <h2 className={styles.panelTitle}>
@@ -93,9 +82,7 @@ export default function HistoryPanel({
           </h2>
 
           <p className={styles.muted}>
-            {temperature
-              ? "S01 · Temperatura em °C"
-              : "S03 · Vibração em RMS"}
+            {temperature ? "S01 · Temperatura em °C" : "S03 · Vibração em RMS"}
           </p>
         </div>
 
@@ -103,8 +90,7 @@ export default function HistoryPanel({
           aria-label="Período do gráfico"
           value={minutes}
           disabled={paused}
-          onChange={(event) =>
-            onMinutesChange(Number(event.target.value))}
+          onChange={(event) => onMinutesChange(Number(event.target.value))}
         >
           <option value={5}>Últimos 5 minutos</option>
           <option value={15}>Últimos 15 minutos</option>
@@ -114,8 +100,7 @@ export default function HistoryPanel({
 
       <Tabs
         value={sensorId}
-        onChange={(value) =>
-          onSensorChange(value === "S03" ? "S03" : "S01")}
+        onChange={(value) => onSensorChange(value === "S03" ? "S03" : "S01")}
         keepMounted={false}
         classNames={{
           list: styles.tabsList,
@@ -189,8 +174,7 @@ export default function HistoryPanel({
             ? `${clock(history.from)} — ${clock(history.to)} · ${history.readings.length} leituras`
             : "Sem histórico"}
 
-          {history?.readings.length === 1000
-            && " (mais recentes)"}
+          {history?.readings.length === 1000 && " (mais recentes)"}
         </span>
       </footer>
     </section>

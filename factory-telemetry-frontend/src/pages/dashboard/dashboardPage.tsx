@@ -1,71 +1,43 @@
 import { useState } from "react";
 import { Alert, Loader } from "@mantine/core";
 import { LuPause, LuPlay } from "react-icons/lu";
-
-import type {
-  SensorId,
-} from "../../types/readings.types";
-
-import type {
-  ChartSensor,
-} from "./types/dashboardTypes";
-
+import type { SensorId } from "../../types/readings.types";
+import type { ChartSensor } from "./types/dashboardTypes";
 import { useDashboard } from "./hooks/useDashboard";
 
 import SensorsCards from "./components/sensorsCards";
 import HistoryPanel from "./components/historyPanel";
 import StatusCard from "./components/statusCard";
 import CardModal from "./components/cardModal";
-import ScenarioControl from "./components/scenarioControl";
-
+import ScenarioControl from "../../components/scenario/scenarioControl";
 import styles from "./styles/dashboard.module.css";
 
 export default function DashboardPage() {
-  const [
-    selectedSensor,
-    setSelectedSensor,
-  ] = useState<SensorId | null>(null);
-
-  const [
-    chartSensor,
-    setChartSensor,
-  ] = useState<ChartSensor>("S01");
-
+  const [selectedSensor, setSelectedSensor] = useState<SensorId | null>(null);
+  const [chartSensor, setChartSensor] = useState<ChartSensor>("S01");
   const [minutes, setMinutes] = useState(15);
   const [paused, setPaused] = useState(false);
 
-  const {
-    latest,
-    history,
-    alerts,
-    rpm,
-  } = useDashboard(chartSensor, minutes, paused);
+  const { latest, history, alerts, rpm } = useDashboard(
+    chartSensor,
+    minutes,
+    paused,
+  );
 
   const readings = latest.data ?? [];
 
-  const selectedReading = readings.find(
-    (reading) =>
-      reading.sensor_id === selectedSensor,
-  ) ?? null;
+  const selectedReading =
+    readings.find((reading) => reading.sensor_id === selectedSensor) ?? null;
 
   const newest = [...readings].sort(
-    (a, b) =>
-      Date.parse(b.timestamp)
-      - Date.parse(a.timestamp),
+    (a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp),
   )[0];
 
   const outdated = Boolean(
-    newest
-    && latest.dataUpdatedAt
-      - Date.parse(newest.timestamp)
-      > 15_000,
+    newest && latest.dataUpdatedAt - Date.parse(newest.timestamp) > 15_000,
   );
 
-  const live =
-    !paused
-    && !latest.isError
-    && !outdated
-    && readings.length > 0;
+  const live = !paused && !latest.isError && !outdated && readings.length > 0;
 
   const connectionLabel = paused
     ? "Pausado"
@@ -91,22 +63,16 @@ export default function DashboardPage() {
         </div>
 
         <div className={styles.liveControls}>
-          <div
-            className={styles.updateInfo}
-            data-live={live}
-          >
+          <div className={styles.updateInfo} data-live={live}>
             <span className={styles.liveLabel}>
               <i />
               {connectionLabel}
             </span>
 
             <span>
-              Atualizado às
-              {" "}
+              Atualizado às{" "}
               {newest
-                ? new Date(
-                  newest.timestamp,
-                ).toLocaleTimeString("pt-BR")
+                ? new Date(newest.timestamp).toLocaleTimeString("pt-BR")
                 : "—"}
             </span>
           </div>
@@ -127,10 +93,7 @@ export default function DashboardPage() {
           </button>
 
           {latest.isPending && !paused && (
-            <Loader
-              size="sm"
-              aria-label="Carregando leituras"
-            />
+            <Loader size="sm" aria-label="Carregando leituras" />
           )}
         </div>
       </header>
@@ -145,8 +108,8 @@ export default function DashboardPage() {
         >
           {latest.error.message}
 
-          {readings.length > 0
-            && " Os valores exibidos são os últimos recebidos."}
+          {readings.length > 0 &&
+            " Os valores exibidos são os últimos recebidos."}
         </Alert>
       )}
 
@@ -156,24 +119,17 @@ export default function DashboardPage() {
           title="Leituras sem atualização recente"
           role="status"
         >
-          A API está respondendo, mas não há novas
-          leituras há mais de 15 segundos.
-          Verifique se o simulador está em execução.
+          A API está respondendo, mas não há novas leituras há mais de 15
+          segundos. Verifique se o simulador está em execução.
         </Alert>
       )}
 
-      {!latest.isPending
-        && !latest.isError
-        && readings.length === 0 && (
-          <Alert
-            color="blue"
-            title="Aguardando dados"
-          >
-            Nenhuma leitura encontrada.
-            As informações aparecerão quando o
-            simulador gravar os dados.
-          </Alert>
-        )}
+      {!latest.isPending && !latest.isError && readings.length === 0 && (
+        <Alert color="blue" title="Aguardando dados">
+          Nenhuma leitura encontrada. As informações aparecerão quando o
+          simulador gravar os dados.
+        </Alert>
+      )}
 
       <SensorsCards
         readings={readings}

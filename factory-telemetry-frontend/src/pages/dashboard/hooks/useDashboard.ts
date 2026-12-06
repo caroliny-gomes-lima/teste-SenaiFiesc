@@ -1,3 +1,5 @@
+//Hook para o painel do dashboard, responsável buscar os dados de leitura dos sensores e alertas recentes do sistema
+
 import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
