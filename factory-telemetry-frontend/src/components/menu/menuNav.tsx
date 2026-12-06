@@ -25,20 +25,18 @@ const items = [
   },
   {
     to: "/leituras",
-    label: "Tabela de leituras",
+    label: "Histórico de leituras",
     icon: FaRegRectangleList,
   },
 ] as const;
 
 export default function Menu({ mobile = false, onNavigate }: MenuProps) {
   const { setColorScheme } = useMantineColorScheme();
-
   const colorScheme = useComputedColorScheme("dark", {
     getInitialValueInEffect: false,
   });
 
   const isDark = colorScheme === "dark";
-
   const themeLabel = isDark ? "Ativar tema claro" : "Ativar tema escuro";
 
   function toggleTheme() {

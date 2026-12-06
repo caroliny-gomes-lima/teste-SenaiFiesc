@@ -1,0 +1,80 @@
+.scenarioStrip {
+  border: 1px solid var(--ft-border);
+  border-radius: 8px;
+  padding: 11px 14px;
+  background: var(--ft-panel);
+}
+
+.scenarioControls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.scenarioControls label {
+  color: var(--ft-muted);
+  font-size: 13px;
+}
+
+.scenarioControls select {
+  min-width: 200px;
+  padding: 7px 11px;
+  border: 1px solid var(--ft-border);
+  border-radius: 7px;
+  background: var(--ft-background);
+  color: var(--ft-text);
+  font-size: 12px;
+}
+
+.scenarioStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  color: var(--ft-muted);
+  font-size: 12px;
+}
+
+.scenarioStatus > i {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.scenarioStatus[data-state="applied"] {
+  color: var(--ft-success);
+}
+
+.scenarioStatus[data-state="pending"] {
+  color: var(--mantine-color-yellow-6);
+}
+
+.scenarioStatus[data-state="error"],
+.scenarioError {
+  color: var(--ft-danger);
+}
+
+.scenarioError {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 40em) {
+  .scenarioControls label {
+    width: 100%;
+  }
+
+  .scenarioControls select {
+    flex: 1;
+    min-width: 140px;
+  }
+
+  .scenarioStatus {
+    width: 100%;
+    margin-left: 0;
+  }
+}
