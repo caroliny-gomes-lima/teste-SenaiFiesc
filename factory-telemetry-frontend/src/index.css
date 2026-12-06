@@ -1,9 +1,57 @@
+:root {
+  font-family: "Segoe UI", system-ui, sans-serif;
+
+  --ft-background: #f1f4f9;
+  --ft-panel: #ffffff;
+  --ft-sidebar: #ffffff;
+  --ft-border: #d8e0ed;
+  --ft-text: #19273c;
+  --ft-muted: #54657e;
+  --ft-accent: #335fc7;
+  --ft-accent-background: #eaf0ff;
+  --ft-success: #167456;
+  --ft-danger: #b5344b;
+}
+
+:root[data-mantine-color-scheme="dark"] {
+  --ft-background: #0c111a;
+  --ft-panel: #121a26;
+  --ft-sidebar: #0e1520;
+  --ft-border: #253144;
+  --ft-text: #e8eef7;
+  --ft-muted: #9eacc1;
+  --ft-accent: #769dff;
+  --ft-accent-background: #192d51;
+  --ft-success: #59d4ac;
+  --ft-danger: #ff8a97;
+}
+
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   min-width: 320px;
-  background-color: var(--mantine-color-gray-0);
+  background: var(--ft-background);
+  color: var(--ft-text);
+  font-family: "Segoe UI", system-ui, sans-serif;
 }
 
 #root {
   min-height: 100vh;
+  min-height: 100dvh;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--ft-accent);
+  outline-offset: 4px;
 }
