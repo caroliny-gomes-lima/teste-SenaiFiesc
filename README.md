@@ -32,8 +32,12 @@ No backend, `main.py` configura a aplicação e suas rotas, `schemas.py` define 
 ## Pré-requisitos
 
 - Git.
-- Docker com Docker Compose.
-- No Windows, Docker Desktop em execução.
+- Docker com suporte a contêineres Linux e mecanismo em execução.
+- Docker Compose disponível pelo comando `docker compose`.
+- Portas 8000 e 27018 disponíveis.
+
+No Windows e macOS, uma opção é utilizar Docker Desktop.
+No Linux, pode-se utilizar Docker Engine com o plugin Docker Compose.
 
 Python 3.12 é necessário apenas para executar a API localmente, fora do Docker. Os comandos dessa modalidade foram preparados para Windows com Git Bash.
 
@@ -335,9 +339,31 @@ docker compose stop
 - Os passos de variação, alvos e probabilidades são parâmetros escolhidos para a simulação.
 - O frontend será integrado na próxima etapa.
 
-## Próximas etapas
+## Desenvolvimento local do frontend
 
-- Desenvolver o dashboard em React.
-- Implementar os componentes visuais, filtros, atualização automática e aviso de indisponibilidade.
-- Incluir o frontend no Docker Compose.
-- Validar a aplicação completa com os cenários de demonstração.
+Pré-requisitos: Node.js 24 e npm.
+
+Com o MongoDB e a API em execução, abra um terminal na raiz do repositório:
+
+```bash
+cd factory-telemetry-frontend
+
+npm ci
+cp .env.example .env
+
+npm run dev
+```
+
+O arquivo `.env` utiliza:
+
+```env
+VITE_API_URL=http://127.0.0.1:8000
+```
+
+Acesse http://127.0.0.1:5173.
+
+Para verificar o TypeScript e gerar o build:
+
+```bash
+npm run build
+```
