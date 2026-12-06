@@ -3,17 +3,14 @@ import {
   UnstyledButton,
   useComputedColorScheme,
   useMantineColorScheme,
-} from '@mantine/core';
-import { Link } from '@tanstack/react-router';
-import {
-  LuMoon,
-  LuSun,
-} from 'react-icons/lu';
+} from "@mantine/core";
+import { Link } from "@tanstack/react-router";
+import { LuMoon, LuSun } from "react-icons/lu";
 
-import styles from './menu.module.css';
-import { AiOutlineDashboard } from 'react-icons/ai';
-import { FaRegRectangleList } from 'react-icons/fa6';
-import { MdFactory } from 'react-icons/md';
+import styles from "./menu.module.css";
+import { AiOutlineDashboard } from "react-icons/ai";
+import { FaRegRectangleList } from "react-icons/fa6";
+import { MdFactory } from "react-icons/md";
 
 interface MenuProps {
   mobile?: boolean;
@@ -22,42 +19,34 @@ interface MenuProps {
 
 const items = [
   {
-    to: '/',
-    label: 'Visão geral',
+    to: "/",
+    label: "Visão geral",
     icon: AiOutlineDashboard,
   },
   {
-    to: '/leituras',
-    label: 'Tabela de leituras',
+    to: "/leituras",
+    label: "Tabela de leituras",
     icon: FaRegRectangleList,
   },
 ] as const;
 
-export default function Menu({
-  mobile = false,
-  onNavigate,
-}: MenuProps) {
+export default function Menu({ mobile = false, onNavigate }: MenuProps) {
   const { setColorScheme } = useMantineColorScheme();
 
-  const colorScheme = useComputedColorScheme('dark', {
+  const colorScheme = useComputedColorScheme("dark", {
     getInitialValueInEffect: false,
   });
 
-  const isDark = colorScheme === 'dark';
+  const isDark = colorScheme === "dark";
 
-  const themeLabel = isDark
-    ? 'Ativar tema claro'
-    : 'Ativar tema escuro';
+  const themeLabel = isDark ? "Ativar tema claro" : "Ativar tema escuro";
 
   function toggleTheme() {
-    setColorScheme(isDark ? 'light' : 'dark');
+    setColorScheme(isDark ? "light" : "dark");
   }
 
   return (
-    <div
-      className={styles.menu}
-      data-mobile={mobile || undefined}
-    >
+    <div className={styles.menu} data-mobile={mobile || undefined}>
       {!mobile && (
         <Link
           to="/"
@@ -87,9 +76,7 @@ export default function Menu({
             >
               <Icon size={30} aria-hidden="true" />
 
-              <span className={styles.label}>
-                {label}
-              </span>
+              <span className={styles.label}>{label}</span>
             </Link>
           </Tooltip>
         ))}
@@ -114,9 +101,7 @@ export default function Menu({
               <LuMoon size={22} aria-hidden="true" />
             )}
 
-            <span className={styles.label}>
-              {themeLabel}
-            </span>
+            <span className={styles.label}>{themeLabel}</span>
           </UnstyledButton>
         </Tooltip>
       </div>

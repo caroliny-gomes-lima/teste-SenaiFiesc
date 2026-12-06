@@ -1,9 +1,15 @@
 from pymongo.database import Database
+from datetime import datetime, timezone
+from uuid import uuid4
+
+from pymongo import ReturnDocument
 
 from schemas import (
     AlertFilters,
     ReadingFilters,
     ReadingResponse,
+    ScenarioName,
+    SimulationResponse,
 )
 
 def to_reading_response(document: dict) -> ReadingResponse:
@@ -106,3 +112,70 @@ def get_alerts(
         filters,
         only_alerts=True,
     )
+
+def to_simulation_response(
+    document: dict,
+) -> SimulationResponse:
+    last_seen = document.get("last_seen")
+
+    online = (
+        last_seen is not None
+        and (
+            datetime.now(timezone.utc) - last_seen
+        ).total_seconds() <= 10
+    )
+
+    scenario = document.get("scenario", "normal")
+
+    pending = (
+        document.get("revision") is None
+        or document.get("revision")
+        != document.get("applied_revision")
+        or document.get("applied_scenario")
+        != scenario
+    )
+
+    return SimulationResponse(
+        scenario=scenario,
+        applied_scenario=document.get(
+            "applied_scenario"
+        ),
+        pending=pending,
+        simulator_online=online,
+        updated_at=document.get("updated_at"),
+        last_seen=last_seen,
+    )
+
+
+def get_simulation(
+    database: Database,
+) -> SimulationResponse:
+    document = database[
+        "simulation_control"
+    ].find_one({"_id": "main"})
+
+    return to_simulation_response(document or {})
+
+
+def set_simulation(
+    database: Database,
+    scenario: ScenarioName,
+) -> SimulationResponse:
+    document = database[
+        "simulation_control"
+    ].find_one_and_update(
+        {"_id": "main"},
+        {
+            "$set": {
+                "scenario": scenario,
+                "revision": uuid4().hex,
+                "updated_at": datetime.now(
+                    timezone.utc
+                ),
+            }
+        },
+        upsert=True,
+        return_document=ReturnDocument.AFTER,
+    )
+
+    return to_simulation_response(document)
