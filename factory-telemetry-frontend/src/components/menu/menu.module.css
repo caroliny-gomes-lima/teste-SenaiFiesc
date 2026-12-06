@@ -1,0 +1,102 @@
+.menu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  width: 100%;
+  height: 100%;
+  padding: 18px 10px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #527cf0;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  color: var(--ft-muted);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 150ms,
+    color 150ms;
+}
+
+.link:hover {
+  background: var(--ft-accent-background);
+  color: var(--ft-accent);
+}
+
+.active {
+  background: var(--ft-accent-background);
+  color: var(--ft-accent);
+}
+
+.label {
+  display: none;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+.signature {
+  color: var(--ft-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.menu[data-mobile] {
+  flex: 1;
+  align-items: stretch;
+  height: auto;
+  padding: 0;
+}
+
+.menu[data-mobile] .links,
+.menu[data-mobile] .bottom {
+  align-items: stretch;
+}
+
+.menu[data-mobile] .link {
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  height: 48px;
+  padding-inline: 14px;
+}
+
+.menu[data-mobile] .label {
+  display: inline;
+}
