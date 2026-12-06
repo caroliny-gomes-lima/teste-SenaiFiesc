@@ -15,5 +15,16 @@ services:
     depends_on:
       - mongo
 
+  api:
+    build:
+      context: ./factory-telemetry-backend
+    environment:
+      MONGODB_URI: mongodb://mongo:27017
+      MONGODB_DATABASE: telemetry
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      - mongo
+
 volumes:
   mongo_data:
