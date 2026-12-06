@@ -6,61 +6,109 @@ A versão atual contém uma API inicial em Python com FastAPI, uma rota de
 apresentação, integração com MongoDB, verificação de disponibilidade
 do banco e documentação pelo Swagger
 
-O desenvolvimento contempla um simulador de sensores, armazenamento
-no MongoDB e um painel de monitoramento em React.
+O objetivo é simular leituras de sensores em um chão de fabrica, armazená-las no MongoDB e disponibilizá-las por uma API para um dashboard em React.
 
-Nesta etapa, o MongoDB executa em um contêiner Docker e a API executa
-localmente em um ambiente virtual Python.
+## Estado atual
 
-Para executar a API no Windows com Git Bash, são necessários
-Python 3.12 e Git.
+- API inicial em Python com FastAPI.
+- Rota de apresentação e verificação de disponibilidade do MongoDB.
+- Documentação automática pelo Swagger/OpenAPI.
+- Simulador dos seis sensores com regras de alerta e cenários forçados.
+- MongoDB e simulador executados pelo Docker Compose.
+- 11 casos de testes unitários das regras de alerta.
 
-1. Clone o repositório e entre na pasta principal.
+A API executa localmente em um ambiente virtual Python. Os endpoints de consulta das leituras e o frontend estão previstos nas próximas etapas.
 
-   ```bash
-   git clone https://github.com/caroliny-gomes-lima/teste-SenaiFiesc.git
-   ```
+## Organização do projeto
 
-2. Inicie o MongoDB usando o arquivo `docker-compose.yaml`.
+| Pasta ou arquivo | Responsabilidade |
+| --- | --- |
+| `factory-telemetry-backend/` | API em FastAPI |
+| `factory-telemetry-simulator/` | Geração das leituras, gravação no MongoDB e testes do simulador |
+| `factory-telemetry-frontend/` | Pasta reservada para o dashboard em React |
+| `docker-compose.yaml` | Configuração dos serviços MongoDB e simulador |
 
-   ```bash
-   docker compose up -d mongo
-   ```
+## Pré-requisitos
 
-   Confira o serviço.
+- Git.
+- Python 3.12 para executar a API localmente.
+- Docker Desktop em execução, com Docker Compose.
+- Git Bash para seguir os comandos apresentados para Windows.
 
-   ```bash
-   docker compose ps
-   ```
+## 1. Clonar o repositório
 
-O MongoDB fica disponível no computador em `127.0.0.1:27018`.
+```bash
+git clone https://github.com/caroliny-gomes-lima/teste-SenaiFiesc.git
+```
 
-3. Prepare o ambiente da API.
+## 2. Iniciar o MongoDB e o simulador
 
-   ```bash
-   cd factory-telemetry-backend
+Na raiz do projeto, execute.
 
-   py -3.12 -m venv .venv
-   source .venv/Scripts/activate
+```bash
+docker compose up -d --build mongo simulator
+```
 
-   python -m pip install -r requirements.txt
-   cp .env.example .env
-   ```
-   
-4. Inicie a API.
+Confira os serviços.
 
-   ```bash
-   python -m uvicorn main:app --reload
-   ```
+```bash
+docker compose ps
+```
 
-5. Acesse os endereços pelo navegador.
+Acompanhe as leituras geradas.
 
-   | Endereço | Finalidade |
-   |---|---|
-   | [API](http://127.0.0.1:8000/) | Apresentação da aplicação |
-   | [aplicação online](http://127.0.0.1:8000/api/health) | Estado da API e da conexão com MongoDB |
-   | [Swagger](http://127.0.0.1:8000/docs) | Documentação interativa dos endpoints |
-   | [OpenAPI](http://127.0.0.1:8000/openapi.json) | Especificação da API em JSON |
+```bash
+docker compose logs -f simulator
+```
+
+### Conexão com o MongoDB
+
+| Local de acesso | Endereço |
+| --- | --- |
+| API executada no Windows | `mongodb://127.0.0.1:27018` |
+| Simulador executado no Docker Compose | `mongodb://mongo:27017` |
+
+O banco utilizado é `telemetry`, e as leituras são gravadas na coleção `readings`.
+
+Os dados do MongoDB são armazenados no volume `mongo_data`.
+
+## 3. Preparar o ambiente da API
+
+Em um terminal na raiz do projeto, execute.
+
+```bash
+cd factory-telemetry-backend
+
+py -3.12 -m venv .venv
+source .venv/Scripts/activate
+
+python -m pip install -r requirements.txt
+cp .env.example .env
+```
+
+Confira se o arquivo `.env` contém a configuração para acesso local ao banco.
+
+```env
+MONGODB_URI=mongodb://127.0.0.1:27018
+MONGODB_DATABASE=telemetry
+```
+
+## 4. Iniciar a API
+
+Dentro de `factory-telemetry-backend`, com o ambiente virtual ativado, execute.
+
+```bash
+python -m uvicorn main:app --reload
+```
+
+Mantenha esse terminal aberto enquanto utilizar a API. Para outros comandos do Docker, utilize outro terminal na raiz do projeto.
+
+| Endereço | Finalidade |
+| --- | --- |
+| [API](http://127.0.0.1:8000/) | Apresentação da aplicação |
+| [Health check](http://127.0.0.1:8000/api/health) | Estado da API e da conexão com o MongoDB |
+| [Swagger](http://127.0.0.1:8000/docs) | Documentação interativa dos endpoints |
+| [OpenAPI](http://127.0.0.1:8000/openapi.json) | Especificação da API em JSON |
 
 6. Teste a indisponibilidade e a recuperação do banco.
 
