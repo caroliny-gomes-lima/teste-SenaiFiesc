@@ -6,5 +6,14 @@ services:
     volumes:
       - mongo_data:/data/db
 
+  simulator:
+    build:
+      context: ./factory-telemetry-simulator
+    environment:
+      MONGODB_URI: mongodb://mongo:27017
+      MONGODB_DATABASE: telemetry
+    depends_on:
+      - mongo
+
 volumes:
   mongo_data:

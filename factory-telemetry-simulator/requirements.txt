@@ -1,0 +1,9 @@
+colorama==0.4.6
+dnspython==2.9.2
+iniconfig==2.3.1
+packaging==26.4
+pluggy==1.7.0
+Pygments==2.21.0
+pymongo==4.20.2
+pytest==9.2.0
+python-dotenv==1.2.4
